@@ -1,9 +1,10 @@
 import json
 import os
+from datetime import datetime
 import requests
 
-# Bahawalpur coordinates (Latitude and Longitude)
-url = "https://api.open-meteo.com/v1/forecast?latitude=29.3956&longitude=71.6836&hourly=temperature_2m,cloud_cover,shortwave_radiation&forecast_days=1"
+# Bahawalpur coordinates with automatic local timezone
+url = "https://api.open-meteo.com/v1/forecast?latitude=29.3956&longitude=71.6836&hourly=temperature_2m,cloud_cover,shortwave_radiation&timezone=auto&forecast_days=1"
 cache_file = "solar_cache.json"
 
 try:
@@ -27,9 +28,16 @@ except Exception as e:
         print("Error: No offline backup file found. Please connect to the internet and run once.")
         exit()
 
-temps = data["hourly"]["temperature_2m"][:5]
-sunlight = data["hourly"]["shortwave_radiation"][:5]
+# Get current local hour (0 to 23)
+current_hour = datetime.now().hour
+start_hour = max(0, current_hour - 5)
+
+# Extract the previous 5 hours of data
+times = data["hourly"]["time"][start_hour:current_hour]
+temps = data["hourly"]["temperature_2m"][start_hour:current_hour]
+sunlight = data["hourly"]["shortwave_radiation"][start_hour:current_hour]
 
 print(f"\nData Source: {source}")
-print("First 5 Hours Temperature (°C):", temps)
-print("First 5 Hours Sunlight (W/m²):", sunlight)
+print("Previous 5 Hours Timestamps:", [t.split("T")[1] for t in times])
+print("Previous 5 Hours Temperature (°C):", temps)
+print("Previous 5 Hours Sunlight (W/m²):", sunlight)

@@ -36,8 +36,10 @@ start_hour = max(0, current_hour - 5)
 times = data["hourly"]["time"][start_hour:current_hour]
 temps = data["hourly"]["temperature_2m"][start_hour:current_hour]
 sunlight = data["hourly"]["shortwave_radiation"][start_hour:current_hour]
+# Convert 24-hour format to 12-hour AM/PM format
+formatted_times = [datetime.strptime(t, "%Y-%m-%dT%H:%M").strftime("%I:%M %p") for t in times]
 
 print(f"\nData Source: {source}")
-print("Previous 5 Hours Timestamps:", [t.split("T")[1] for t in times])
+print("Previous 5 Hours Timestamps:", formatted_times)
 print("Previous 5 Hours Temperature (°C):", temps)
 print("Previous 5 Hours Sunlight (W/m²):", sunlight)
